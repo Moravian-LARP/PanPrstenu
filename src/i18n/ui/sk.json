@@ -248,6 +248,8 @@
   "cookie.cat.aria.marketing": "Povoliť marketingové cookies",
   "cookie.cat.aria.external": "Povoliť externé služby",
   "cookie.meta.date": "Dátum súhlasu:",
+  "cookie.meta.valid_until": "Platnosť do:",
+  "cookie.meta.version": "Verzia textu:",
   "cookie.meta.id": "Consent-ID:",
   "cookie.panel.note": "Voľbu môžeš kedykoľvek zmeniť. Detail v",
   "a11y.toggle.aria": "Otvoriť nastavenia prístupnosti",

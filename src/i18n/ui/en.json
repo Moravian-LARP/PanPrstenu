@@ -248,6 +248,8 @@
   "cookie.cat.aria.marketing": "Allow marketing cookies",
   "cookie.cat.aria.external": "Allow external services",
   "cookie.meta.date": "Consent date:",
+  "cookie.meta.valid_until": "Valid until:",
+  "cookie.meta.version": "Text version:",
   "cookie.meta.id": "Consent ID:",
   "cookie.panel.note": "You can change your choice anytime. See",
   "a11y.toggle.aria": "Open accessibility settings",

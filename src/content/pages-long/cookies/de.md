@@ -3,7 +3,7 @@ title: "Cookies und Datenschutzeinstellungen"
 description: "Wie wir Cookies und ähnliche Technologien auf der Pán Prstenů Website verwenden — notwendige, Präferenz-, Analyse-, Marketing-Cookies und externe Inhalte."
 breadcrumb: "Cookies"
 hero_subtitle: "Wie wir mit Cookies, Analytik, Werbung und externen Inhalten umgehen. Die Einstellungen kannst du jederzeit über das Cookie-Symbol unten links ändern."
-last_updated: "30. April 2026"
+last_updated: "7. Dezember 2026"
 toc_title: "Inhalt der Seite"
 toc_aria: "Inhalt der Cookie-Seite"
 last_updated_label: "Letzte Aktualisierung"
@@ -126,7 +126,7 @@ Auf der Website verwenden wir Schriftarten aus dem Dienst **Google Fonts** (Cinz
 Google Analytics 4 und Google Ads (sobald wir sie einsetzen) sind so konfiguriert, dass sie eure Entscheidung im Cookie-Banner respektieren. Empfohlene Einstellung:
 
 - vor der Wahl des Nutzers ist der Standardstatus der Einwilligung **abgelehnt**,
-- die Analyse wird erst nach Einwilligung in die Analytik gestartet,
+- die Analyse wird erst nach Einwilligung in die Analytik gestartet — das Messskript von Google (gtag.js) wird vor der Einwilligung gar nicht geladen, die Website sendet bis dahin nichts an Google,
 - Marketing-Tags werden erst nach Einwilligung in das Marketing gestartet,
 - Google Consent Mode v2 übermittelt den Einwilligungsstatus,
 - ohne Einwilligung werden keine Analyse- oder Werbe-Cookies gespeichert,
@@ -142,7 +142,11 @@ Beim ersten Besuch der Website erscheint ein Cookie-Banner mit den Optionen:
 - **Nicht notwendige ablehnen** — schaltet nur notwendige Cookies ein,
 - **Detailliert einstellen** — wählt einzelne Kategorien selbst aus.
 
-Das Ablehnen ist genauso einfach wie das Akzeptieren. Nach dem Speichern der Wahl merkt sich die Website eure Wahl (Datum + Consent-ID) und der Banner wird nicht erneut angezeigt.
+Das Ablehnen ist genauso einfach wie das Akzeptieren. Nach dem Speichern der Wahl merkt sich die Website eure Wahl (Datum, Version dieses Textes und Consent-ID) für **12 Monate**. Danach, oder wenn wir diesen Text ändern (neue Version), erscheint der Banner erneut.
+
+Damit wir die Einwilligung nachweisen können, erfassen wir jede Wahl (Zustimmung, Ablehnung, Änderung und Widerruf) im Einwilligungsregister des Systems Registračka.cz: Consent-ID, Textversion, gewählte Kategorien, Sprache, Seite, Zeit, gekürzte IP-Adresse und Browsertyp. Name, E-Mail und Cookies speichern wir nicht. Die Wahl wird 3 Jahre aufbewahrt, die gekürzte IP-Adresse und der Browsertyp 6 Monate.
+
+Wenn ihr die Einwilligung in die Analytik widerruft, wird die Messung abgeschaltet und die Cookies von Google Analytics (`_ga`, `_ga_…`) werden gelöscht.
 
 ## Wie ihr die Einstellungen ändern könnt {#zmena-nastaveni}
 
