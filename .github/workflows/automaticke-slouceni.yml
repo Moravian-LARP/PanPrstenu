@@ -1,0 +1,80 @@
+# Automatické sloučení po zelené CI — weby a aplikace bez strážce (R-20261228-02 bod 1). Verze 1.0.0, 28. 12. 2026.
+# Autor: Michal Truhlář (Mealtiner)
+# V repozitáři musí ležet jako .github/workflows/automaticke-slouceni.yml na hlavní větvi (podle toho ho pozná i pre-push).
+#
+# Sloučí PR do main (squash, smazání větve), když na jeho hlavě doběhly všechny kontroly úspěšně a nechybí žádná
+# z POVINNE. Koncept a PR z forku nesloučí. Bez CI se nesloučí nic: nemá ho co spustit.
+# Nepotřebuje „Allow auto-merge“ ani ruleset, takže funguje i v soukromém repozitáři na tarifu Free.
+# Kód PR se nestahuje ani nespouští.
+#
+# Token: SLUCOVANI_TOKEN (jemný token: contents a pull requests pro zápis). Bez něj sloučí GITHUB_TOKEN a jeho push
+# nespustí workflow na main, proto se pak DEV_WORKFLOW spouští ručním spouštěčem (musí mít workflow_dispatch).
+name: Automatické sloučení
+
+on:
+  workflow_run:
+    workflows: ['Kontrola']
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+  checks: read
+  statuses: read
+
+env:
+  POVINNE: |
+    Žádná tajemství v gitu
+    Kontrola webu
+  DEV_WORKFLOW: ''
+
+concurrency:
+  group: slouceni-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
+jobs:
+  slouceni:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.SLUCOVANI_TOKEN || github.token }}
+      MA_TOKEN: ${{ secrets.SLUCOVANI_TOKEN != '' }}
+      REPO: ${{ github.repository }}
+      SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - name: Sloučit, když je hlava celá zelená
+        run: |
+          set -euo pipefail
+          kontroly=$(gh api "repos/$REPO/commits/$SHA/check-runs?per_page=100" \
+            -q '.check_runs[] | [.status, (.conclusion // "-"), .name] | join("\t")')
+          if [ -z "$kontroly" ]; then echo "Žádné kontroly: nesloučím."; exit 0; fi
+          spatne=$(printf '%s\n' "$kontroly" | awk -F'\t' '$1 != "completed" || ($2 != "success" && $2 != "neutral" && $2 != "skipped")')
+          if [ -n "$spatne" ]; then printf 'Nesloučím, kontroly nedoběhly nebo neprošly:\n%s\n' "$spatne"; exit 0; fi
+          while IFS= read -r nazev; do
+            [ -z "$nazev" ] && continue
+            printf '%s\n' "$kontroly" | awk -F'\t' -v n="$nazev" '$3 == n && $2 == "success" { ok = 1 } END { exit !ok }' \
+              || { echo "Nesloučím, chybí povinná kontrola: $nazev"; exit 0; }
+          done <<<"$POVINNE"
+          stavy=$(gh api "repos/$REPO/commits/$SHA/status" -q '[.statuses[] | select(.state != "success") | .context] | join(", ")')
+          if [ -n "$stavy" ]; then echo "Nesloučím, neúspěšné stavy: $stavy"; exit 0; fi
+
+          sloucene=0
+          for pr in $(gh api "repos/$REPO/commits/$SHA/pulls" \
+              -q '.[] | select(.state == "open" and .base.ref == "main" and .head.sha == env.SHA) | .number'); do
+            if [ "$(gh pr view "$pr" -R "$REPO" --json isDraft -q .isDraft)" != false ]; then
+              echo "PR #$pr je koncept: nesloučím."; continue
+            fi
+            # --match-head-commit: když mezitím přibyl commit, sloučení se neprovede.
+            gh pr merge "$pr" -R "$REPO" --squash --delete-branch --match-head-commit "$SHA"
+            echo "PR #$pr sloučený."
+            sloucene=1
+          done
+
+          if [ "$sloucene" = 1 ] && [ -n "$DEV_WORKFLOW" ] && [ "$MA_TOKEN" != true ]; then
+            gh workflow run "$DEV_WORKFLOW" -R "$REPO" --ref main
+            echo "Spuštěno nasazení na dev: $DEV_WORKFLOW"
+          fi
