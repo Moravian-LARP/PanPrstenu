@@ -25,6 +25,7 @@ export interface AnalyticsChoice {
 }
 
 let loaded = false;
+let revision = 0;
 
 function gtag(..._args: unknown[]) {
   // gtag.js vyžaduje objekt `arguments`, ne pole — proto push(arguments).
@@ -69,6 +70,7 @@ export function applyAnalytics(choice: AnalyticsChoice, immediate = false) {
   if (!choice.marketing) deleteCookies(CONSENT_CLEANUP.marketing);
   if (!GA4_ID) return;
 
+  const current = ++revision;
   const disableKey = `ga-disable-${GA4_ID}` as const;
 
   if (!choice.analytics) {
@@ -83,21 +85,23 @@ export function applyAnalytics(choice: AnalyticsChoice, immediate = false) {
     return;
   }
 
-  loaded = true;
-  window.gtag = gtag;
-  gtag('consent', 'default', {
-    analytics_storage: 'denied',
-    ad_storage: 'denied',
-    ad_user_data: 'denied',
-    ad_personalization: 'denied',
-    functionality_storage: 'granted',
-    security_storage: 'granted',
-  });
-  gtag('consent', 'update', consentState(choice));
-  gtag('js', new Date());
-  gtag('config', GA4_ID);
-
   const inject = () => {
+    // Mezitím mohl návštěvník souhlas změnit nebo odvolat.
+    if (current !== revision || loaded) return;
+    loaded = true;
+    window.gtag = gtag;
+    gtag('consent', 'default', {
+      analytics_storage: 'denied',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      functionality_storage: 'granted',
+      security_storage: 'granted',
+    });
+    gtag('consent', 'update', consentState(choice));
+    gtag('js', new Date());
+    gtag('config', GA4_ID);
+
     const s = document.createElement('script');
     s.async = true;
     s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA4_ID)}`;
