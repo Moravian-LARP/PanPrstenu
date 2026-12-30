@@ -9,7 +9,7 @@
 import type { ApiResponse, ApiError, CurrentUser, SchemaResponse, ParticipantsResponse, CapacityData, StatsResponse } from './types';
 
 const DEFAULT_API_BASE = 'https://www.registracka.cz/api/v1';
-const API_BASE: string = (import.meta.env.PUBLIC_REGISTRACKA_API as string | undefined) || DEFAULT_API_BASE;
+const API_BASE: string = (import.meta.env?.PUBLIC_REGISTRACKA_API as string | undefined) || DEFAULT_API_BASE;
 
 // Bearer token storage — pro mobile prohlížeče, kde cookies cross-origin
 // blokuje ITP (iOS Safari/Chrome). Token přijde po loginu v JSON odpovědi
@@ -61,6 +61,10 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<ApiR
     // Pokus o parse — pokud server vrátí neJSON (např. HTML error page),
     // detailněji to vyřešíme než generický 'network_error'.
     const text = await res.text();
+    // I proxy může místo JSON vrátit při omezení požadavků stránku HTML.
+    if (res.status === 429 && /\/register(?:-guest)?$/.test(path)) {
+      return { ok: false, error: { code: 'too_many_attempts', message: '' } };
+    }
     try {
       return JSON.parse(text) as ApiResponse<T>;
     } catch {
@@ -180,6 +184,7 @@ export async function updateMePersonel(
 }
 
 export interface RegisterPayload {
+  voucher?: string;
   form: Record<string, string>;
   agreements: string[];
   group?: { id: string; name: string };
@@ -370,6 +375,7 @@ export interface GuestRegisterPayload {
   email: string;
   password: string;
   personal: Record<string, string>; // firstname, lastname, nick, birth, adress, city, zipcode, state
+  voucher?: string;
   form: Record<string, string>;
   agreements: string[];
   group: { id: string; name: string };

@@ -20,6 +20,7 @@
 import { getMe, getEventSchema, submitRegistration, getMyRegistration, getMyTargets, unregisterTarget, login as apiLogin, logout as apiLogout, registerGuest, lastSchemaError } from './api-client';
 import type { ExistingRegistration, MyTarget, MyTargetsResponse, GuestRegisterPayload } from './api-client';
 import type { CurrentUser, SchemaResponse, PersonalFieldDef } from './types';
+import { voucherPayload, registrationError } from './voucher';
 import { FormRenderer } from './form-renderer';
 import { showConfirmDialog, showAlertDialog } from './dialog';
 import { getDomTranslator } from '../i18n-helper';
@@ -807,8 +808,9 @@ function renderRegistrationFormForTarget(
     ${banner}
 
     <div class="reg-form-host"></div>
+    ${voucherField()}
     <div class="reg-submit-area">
-      <div class="reg-submit-status" data-submit-status></div>
+      <div class="reg-submit-status" data-submit-status role="status"></div>
       <button class="reg-btn reg-btn--primary" data-submit-btn type="button">
         Odeslat registraci
       </button>
@@ -1046,8 +1048,9 @@ function renderLoggedInForm(
       >Upravit osobní údaje ↗</a>
     </div>
     <div class="reg-form-host"></div>
+    ${voucherField()}
     <div class="reg-submit-area">
-      <div class="reg-submit-status" data-submit-status></div>
+      <div class="reg-submit-status" data-submit-status role="status"></div>
       <button class="reg-btn reg-btn--primary" data-submit-btn type="button">
         Odeslat registraci
       </button>
@@ -1067,6 +1070,14 @@ function renderLoggedInForm(
 
   // Debug — expose pro DevTools
   (window as unknown as { __regRenderer: FormRenderer }).__regRenderer = renderer;
+}
+
+// Schéma API nerozlišuje fázi „Jen vouchery“. Kód zůstává nepovinný a mimo data hry.
+function voucherField(): string {
+  return `<label class="reg-field">
+    <span class="reg-field__label">${escapeHtml(getDomTranslator()('reg.voucher'))}</span>
+    <input class="reg-field__input" type="text" data-voucher maxlength="64" autocomplete="off" spellcheck="false" />
+  </label>`;
 }
 
 async function handleSubmit(
@@ -1091,6 +1102,7 @@ async function handleSubmit(
   status.style.color = '';
 
   const res = await submitRegistration(slug, me.csrf_token, {
+    ...voucherPayload(root),
     form: renderer.getState(),
     agreements: renderer.getAgreements(),
     group: renderer.getGroup(),
@@ -1098,14 +1110,9 @@ async function handleSubmit(
   });
 
   if (!res.ok || !res.data) {
-    const err = res.error;
-    const msg = err?.message || 'Registraci se nepodařilo odeslat.';
-    if (err?.details) {
-      const detailKeys = Object.keys(err.details);
-      const first = detailKeys.length > 0 ? err.details[detailKeys[0]] : '';
-      status.textContent = msg + (first ? ' — ' + first : '');
-    } else {
-      status.textContent = msg;
+    status.textContent = registrationError(res.error, getDomTranslator());
+    if (res.error?.code === 'voucher_required' || res.error?.code === 'voucher_invalid') {
+      root.querySelector<HTMLInputElement>('[data-voucher]')?.focus();
     }
     status.style.color = '#f87171';
     btn.disabled = false;
@@ -1379,8 +1386,9 @@ function renderGuestRegistrationForm(
         <label>Pokud nejsi robot, nech prázdné: <input type="text" name="honeypot" tabindex="-1" autocomplete="off" /></label>
       </div>
 
+      ${voucherField()}
       <div class="reg-submit-area">
-        <div class="reg-submit-status" data-submit-status></div>
+        <div class="reg-submit-status" data-submit-status role="status"></div>
         <button class="reg-btn reg-btn--primary" type="submit" data-guest-submit>
           Vytvořit účet a registrovat se
         </button>
@@ -1532,6 +1540,7 @@ async function handleGuestSubmit(
     email,
     password,
     personal,
+    ...voucherPayload(root),
     form: renderer.getState(),
     agreements: renderer.getAgreements(),
     group: renderer.getGroup(),
@@ -1541,15 +1550,10 @@ async function handleGuestSubmit(
 
   const res = await registerGuest(slug, payload);
   if (!res.ok || !res.data) {
-    const err = res.error;
-    let msg = err?.message ?? 'Registraci se nepodařilo odeslat.';
-    if (err?.details) {
-      const detailKeys = Object.keys(err.details);
-      if (detailKeys.length > 0) {
-        msg += ' — ' + err.details[detailKeys[0]];
-      }
+    status.textContent = registrationError(res.error, getDomTranslator());
+    if (res.error?.code === 'voucher_required' || res.error?.code === 'voucher_invalid') {
+      root.querySelector<HTMLInputElement>('[data-voucher]')?.focus();
     }
-    status.textContent = msg;
     status.style.color = '#f87171';
     submitBtn.disabled = false;
     return;
