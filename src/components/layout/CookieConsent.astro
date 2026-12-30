@@ -12,7 +12,8 @@
  * v dolní části obrazovky (přes celou šíři) — uživatel si MUSÍ vybrat,
  * než web spustí jakoukoli analytickou / marketingovou funkci.
  *
- * Stav v localStorage: pp.cookie.consent = JSON s kategoriemi, ID, datem.
+ * Stav v localStorage: pp.cookie.consent = JSON s kategoriemi, ID, datem, verzí textu a platností
+ * (src/scripts/cookie-consent.ts, konfigurace src/data/cookie-consent.ts).
  * Před souhlasem aktivní jen kategorie „necessary".
  */
 
@@ -93,7 +94,7 @@ const t = getTranslation(lang);
 
   <div
     id="cookie-panel"
-    class="cookie-panel hidden absolute left-0 bottom-14 w-80 max-w-[calc(100vw-2rem)] bg-[var(--color-bg-darkest)] border border-[var(--color-gold)] shadow-2xl p-4"
+    class="cookie-panel hidden absolute left-0 bottom-14 w-80 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-5.5rem)] overflow-y-auto bg-[var(--color-bg-darkest)] border border-[var(--color-gold)] shadow-2xl p-4"
     role="dialog"
     aria-modal="false"
     aria-labelledby="cookie-panel-title"
@@ -159,6 +160,14 @@ const t = getTranslation(lang);
       <div>
         <span class="font-[family-name:var(--font-display)] uppercase tracking-widest text-[var(--color-gold-light)]">{t('cookie.meta.date')}</span>
         <span class="text-[var(--color-text-on-dark)]" data-cookie-date>—</span>
+      </div>
+      <div>
+        <span class="font-[family-name:var(--font-display)] uppercase tracking-widest text-[var(--color-gold-light)]">{t('cookie.meta.valid_until')}</span>
+        <span class="text-[var(--color-text-on-dark)]" data-cookie-valid>—</span>
+      </div>
+      <div>
+        <span class="font-[family-name:var(--font-display)] uppercase tracking-widest text-[var(--color-gold-light)]">{t('cookie.meta.version')}</span>
+        <span class="text-[var(--color-text-on-dark)]" data-cookie-version>—</span>
       </div>
       <div>
         <span class="font-[family-name:var(--font-display)] uppercase tracking-widest text-[var(--color-gold-light)]">{t('cookie.meta.id')}</span>
@@ -238,6 +247,10 @@ const t = getTranslation(lang);
     outline: 2px solid var(--color-gold-light);
     outline-offset: 2px;
   }
+
+  /* Otevřený panel musí být nad first-visit lištou (z-60), jinak by ji „Nastavit podrobně“
+     otevřelo pod ní a tlačítka by nebyla vidět. */
+  [data-cookie-consent].is-open { z-index: 70; }
 
   /* Banner respektuje reduced motion */
   @media (prefers-reduced-motion: reduce) {

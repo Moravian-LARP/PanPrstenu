@@ -3,7 +3,7 @@ title: "Cookies and privacy settings"
 description: "How we use cookies and similar technologies on the Pán Prstenů website — necessary, preference, analytics, marketing cookies and external content."
 breadcrumb: "Cookies"
 hero_subtitle: "How we handle cookies, analytics, advertising and external content. You can change your settings at any time using the cookies icon at the bottom-left."
-last_updated: "30 April 2026"
+last_updated: "7 December 2026"
 toc_title: "Page contents"
 toc_aria: "Cookies page contents"
 last_updated_label: "Last updated"
@@ -126,7 +126,7 @@ We use fonts from the **Google Fonts** service on the site (Cinzel, Cormorant Ga
 Google Analytics 4 and Google Ads (once we deploy them) are configured to respect your decision in the cookie banner. Recommended setup:
 
 - before the user makes a choice, the default consent state is **denied**,
-- analytics is loaded only after consent to analytics,
+- analytics is loaded only after consent to analytics — the Google measurement script (gtag.js) is not loaded at all before consent, so until then the site sends nothing to Google,
 - marketing tags are loaded only after consent to marketing,
 - Google Consent Mode v2 transmits the consent state,
 - without consent, no analytics or advertising cookies are stored,
@@ -142,7 +142,11 @@ On your first visit a cookie banner appears with the options:
 - **Reject optional** — turns on only necessary cookies,
 - **Customise** — choose individual categories yourself.
 
-Rejecting is just as easy as accepting. Once your choice is saved, the site remembers it (date + Consent-ID) and the banner is no longer shown.
+Rejecting is just as easy as accepting. Once your choice is saved, the site remembers it (date, version of this text and Consent-ID) for **12 months**. After that, or when we change this text (new version), the banner appears again.
+
+So that we can prove consent, we record every choice (acceptance, rejection, change and withdrawal) in the consent register of the Registračka.cz system: Consent-ID, text version, chosen categories, language, page, time, shortened IP address and browser type. We do not store your name, e-mail or cookies. Choices are kept for 3 years, the shortened IP address and browser type for 6 months.
+
+If you withdraw consent to analytics, measurement is switched off and Google Analytics cookies (`_ga`, `_ga_…`) are deleted.
 
 ## How you can change the settings {#zmena-nastaveni}
 

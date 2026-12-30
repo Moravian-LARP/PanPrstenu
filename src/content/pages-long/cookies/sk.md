@@ -3,7 +3,7 @@ title: "Cookies a nastavenia súkromia"
 description: "Ako používame cookies a podobné technológie na webe Pán Prsteňov — nevyhnutné, preferenčné, analytické, marketingové cookies a externý obsah."
 breadcrumb: "Cookies"
 hero_subtitle: "Ako narábame s cookies, analytikou, reklamou a externým obsahom. Nastavenia môžeš kedykoľvek zmeniť ikonkou cookies vľavo dole."
-last_updated: "30. apríla 2026"
+last_updated: "7. decembra 2026"
 toc_title: "Obsah stránky"
 toc_aria: "Obsah stránky cookies"
 last_updated_label: "Posledná aktualizácia"
@@ -126,7 +126,7 @@ Na webe používame písma zo služby **Google Fonts** (Cinzel, Cormorant Garamo
 Google Analytics 4 a Google Ads (keď ich nasadíme) sú nastavené tak, aby rešpektovali vaše rozhodnutie v cookie lište. Odporúčané nastavenie:
 
 - pred voľbou používateľa je predvolený stav súhlasu **zamietnutý**,
-- analytika sa spustí až po súhlase s analytikou,
+- analytika sa spustí až po súhlase s analytikou — merací skript Google (gtag.js) sa pred súhlasom vôbec nenačíta, takže web dovtedy Googlu nič neposiela,
 - marketingové značky sa spustia až po súhlase s marketingom,
 - Google Consent Mode v2 odovzdáva stav súhlasu,
 - bez súhlasu sa neukladajú analytické ani reklamné cookies,
@@ -142,7 +142,11 @@ Pri prvej návšteve webu sa zobrazí cookie lišta s voľbami:
 - **Odmietnuť nepovinné** — zapne iba nevyhnutné cookies,
 - **Nastaviť podrobne** — zvolíš si jednotlivé kategórie sám.
 
-Odmietnutie je rovnako jednoduché ako prijatie. Po uložení voľby si web pamätá vašu voľbu (dátum + Consent-ID) a lišta sa znovu nezobrazuje.
+Odmietnutie je rovnako jednoduché ako prijatie. Po uložení voľby si web pamätá vašu voľbu (dátum, verziu tohto textu a Consent-ID) počas **12 mesiacov**. Potom, alebo keď tento text zmeníme (nová verzia), sa lišta zobrazí znovu.
+
+Aby sme mohli súhlas preukázať, zapíšeme každú voľbu (prijatie, odmietnutie, zmenu aj odvolanie) do evidencie súhlasov v systéme Registračka.cz: Consent-ID, verziu textu, zvolené kategórie, jazyk, stránku, čas, skrátenú IP adresu a typ prehliadača. Neukladáme meno, e-mail ani cookies. Voľby uchovávame 3 roky, skrátenú IP adresu a typ prehliadača 6 mesiacov.
+
+Keď súhlas s analytikou odvoláte, meranie sa vypne a cookies Google Analytics (`_ga`, `_ga_…`) zmažeme.
 
 ## Ako môžete nastavenia zmeniť {#zmena-nastaveni}
 

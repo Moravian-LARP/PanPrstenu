@@ -281,6 +281,8 @@
   "cookie.cat.aria.marketing": "Povolit marketingové cookies",
   "cookie.cat.aria.external": "Povolit externí služby",
   "cookie.meta.date": "Datum souhlasu:",
+  "cookie.meta.valid_until": "Platnost do:",
+  "cookie.meta.version": "Verze textu:",
   "cookie.meta.id": "Consent-ID:",
   "cookie.panel.note": "Volbu si můžeš kdykoliv změnit. Detail v",
   "a11y.toggle.aria": "Otevřít nastavení přístupnosti",

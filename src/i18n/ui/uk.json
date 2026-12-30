@@ -248,6 +248,8 @@
   "cookie.cat.aria.marketing": "Дозволити маркетингові cookies",
   "cookie.cat.aria.external": "Дозволити зовнішні служби",
   "cookie.meta.date": "Дата згоди:",
+  "cookie.meta.valid_until": "Дійсно до:",
+  "cookie.meta.version": "Версія тексту:",
   "cookie.meta.id": "Consent-ID:",
   "cookie.panel.note": "Свій вибір можна змінити будь-коли. Деталі в",
   "a11y.toggle.aria": "Відкрити налаштування доступності",

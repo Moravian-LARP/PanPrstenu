@@ -248,6 +248,8 @@
   "cookie.cat.aria.marketing": "Marketing-Cookies erlauben",
   "cookie.cat.aria.external": "Externe Dienste erlauben",
   "cookie.meta.date": "Datum der Einwilligung:",
+  "cookie.meta.valid_until": "Gültig bis:",
+  "cookie.meta.version": "Textversion:",
   "cookie.meta.id": "Consent-ID:",
   "cookie.panel.note": "Deine Wahl kannst du jederzeit ändern. Details in",
   "a11y.toggle.aria": "Barrierefreiheit-Einstellungen öffnen",
